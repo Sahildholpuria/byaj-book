@@ -37,6 +37,12 @@
     "plugins": [
       "expo-sharing",
       "expo-secure-store"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e602d62b-bddd-4c73-bdc5-1b8992911a63"
+      }
+    },
+    "owner": "sahildholpuria1"
   }
 }
