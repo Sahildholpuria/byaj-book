@@ -3,10 +3,22 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.5",
+    "expo-document-picker": "~58.0.5",
+    "expo-file-system": "~58.0.18",
+    "expo-haptics": "~58.0.8",
+    "expo-local-authentication": "~58.0.3",
+    "expo-print": "~58.0.9",
+    "expo-secure-store": "~58.0.4",
+    "expo-sharing": "~58.0.25",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
-    "react-native": "0.88.2"
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "^0.21.4"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
@@ -16,7 +28,9 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "test": "rm -rf tests/.dist && tsc --ignoreConfig --module commonjs --target es2022 --esModuleInterop --skipLibCheck --outDir tests/.dist src/types.ts src/utils/format.ts src/utils/byajEngine.ts && node --test tests/byajEngine.test.mjs && rm -rf tests/.dist"
   },
   "private": true
 }

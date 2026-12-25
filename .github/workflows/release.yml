@@ -1,0 +1,82 @@
+name: Mobile Release Build (EAS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target platform to build
+        required: true
+        default: android
+        type: choice
+        options:
+          - android
+          - ios
+          - all
+      profile:
+        description: EAS build profile
+        required: true
+        default: preview
+        type: choice
+        options:
+          - preview
+          - production
+      auto_submit:
+        description: Submit to Play Store / App Store after production build
+        required: false
+        default: false
+        type: boolean
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: EAS Cloud Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Setup Expo & EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run verification checks
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Verify EXPO_TOKEN secret is configured
+        if: env.HAS_EXPO_TOKEN == 'false'
+        env:
+          HAS_EXPO_TOKEN: ${{ secrets.EXPO_TOKEN != '' }}
+        run: |
+          echo "::error::Missing EXPO_TOKEN repository secret. Add it under Settings -> Secrets and variables -> Actions."
+          exit 1
+
+      - name: Build Android / iOS with EAS
+        env:
+          PLATFORM: ${{ github.event_name == 'push' && 'all' || inputs.platform }}
+          PROFILE: ${{ github.event_name == 'push' && 'production' || inputs.profile }}
+          AUTO_SUBMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.auto_submit || false }}
+        run: |
+          if [ "$AUTO_SUBMIT" = "true" ] && [ "$PROFILE" = "production" ]; then
+            eas build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --auto-submit
+          else
+            eas build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive
+          fi
